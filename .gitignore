@@ -1,6 +1,10 @@
-temp
-tmp
+# Build artifacts
+build/
+
+# Local ACME data and generated certificates (contain private keys)
+acme/
+tmp/
+certs/*
+!certs/.gitkeep
+
 **/.DS_Store
-acme
-traefik-acme
-.pi
