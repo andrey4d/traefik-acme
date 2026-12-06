@@ -9,3 +9,5 @@ certs/*
 !certs/.gitkeep
 
 **/.DS_Store
+
+session.sh

@@ -17,6 +17,9 @@ import (
 // log is initialized in rootCmd's PersistentPreRunE.
 var log logger.Logger
 
+// input file persistent
+var acmeFile string
+
 // rootCmd represents the base command when called without any subcommands
 var rootCmd = &cobra.Command{
 	Use:   "traefik-acme",
@@ -29,6 +32,12 @@ var rootCmd = &cobra.Command{
 
 // initLogger creates the slog logger from the --log-level and --log-format flags.
 func initLogger(_ *cobra.Command, _ []string) error {
+	var err error
+	acmeFile, err = rootCmd.PersistentFlags().GetString("input")
+	if err != nil {
+		return fmt.Errorf("read input file: %w", err)
+	}
+
 	level, err := rootCmd.PersistentFlags().GetString("log-level")
 	if err != nil {
 		return fmt.Errorf("read log level: %w", err)
@@ -71,7 +80,7 @@ func init() {
 	// rootCmd.PersistentFlags().StringVar(&cfgFile, "config", "", "config file (default is $HOME/.traefik-acme.yaml)")
 	rootCmd.PersistentPreRunE = initLogger
 	rootCmd.PersistentFlags().StringP("input", "i", "acme/acme.json", "Input file (acme/acme.json)")
-	rootCmd.PersistentFlags().StringP("log-level", "", "info", "Log level: debug, info, warn or error")
+	rootCmd.PersistentFlags().StringP("log-level", "l", "info", "Log level: debug, info, warn or error")
 	rootCmd.PersistentFlags().StringP("log-format", "f", "text", "Log format: text or json")
 
 	// Cobra also supports local flags, which will only run

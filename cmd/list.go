@@ -24,13 +24,13 @@ func init() {
 }
 
 func List(cmd *cobra.Command, args []string) error {
-	acmeFile, _ := rootCmd.PersistentFlags().GetString("input")
 	// Load the ACME configuration from a JSON file
 	certResolvers, err := resolver.Load(acmeFile)
 	if err != nil {
 		return fmt.Errorf("load acme file %q: %w", acmeFile, err)
 	}
 
+	log.Info("Read file", "name", acmeFile)
 	for resolverName, r := range certResolvers {
 		log.Info("resolver found", "name", resolverName, "email", r.Account.Email)
 		domainCrts := r.GetCerts()

@@ -26,7 +26,6 @@ func init() {
 }
 
 func Get(cmd *cobra.Command, args []string) error {
-	acmeFile, _ := rootCmd.PersistentFlags().GetString("input")
 	outDir, _ := cmd.Flags().GetString("dir")
 	if err := certificates(log, acmeFile, outDir); err != nil {
 		return fmt.Errorf("get command error: %w", err)
@@ -35,6 +34,7 @@ func Get(cmd *cobra.Command, args []string) error {
 }
 
 func certificates(lg logger.Logger, filename string, outDir string) error {
+	log.Info("Read file", "name", acmeFile)
 	// Load the ACME configuration from a JSON file
 	certResolvers, err := resolver.Load(filename)
 	if err != nil {
