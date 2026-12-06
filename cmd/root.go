@@ -27,7 +27,7 @@ var rootCmd = &cobra.Command{
 	},
 }
 
-// initLogger creates the slog logger from the --log-level flag.
+// initLogger creates the slog logger from the --log-level and --log-format flags.
 func initLogger(_ *cobra.Command, _ []string) error {
 	level, err := rootCmd.PersistentFlags().GetString("log-level")
 	if err != nil {
@@ -37,9 +37,22 @@ func initLogger(_ *cobra.Command, _ []string) error {
 	if err := lvl.UnmarshalText([]byte(level)); err != nil {
 		return fmt.Errorf("invalid log level %q: %w", level, err)
 	}
-	log = logger.Logger(slog.New(
-		slog.NewTextHandler(os.Stderr, &slog.HandlerOptions{Level: lvl}),
-	))
+
+	format, err := rootCmd.PersistentFlags().GetString("log-format")
+	if err != nil {
+		return fmt.Errorf("read log format: %w", err)
+	}
+	opts := &slog.HandlerOptions{Level: lvl}
+	var handler slog.Handler
+	switch format {
+	case "text":
+		handler = slog.NewTextHandler(os.Stderr, opts)
+	case "json":
+		handler = slog.NewJSONHandler(os.Stderr, opts)
+	default:
+		return fmt.Errorf("invalid log format %q (expected text or json)", format)
+	}
+	log = logger.Logger(slog.New(handler))
 	return nil
 }
 
@@ -59,6 +72,7 @@ func init() {
 	rootCmd.PersistentPreRunE = initLogger
 	rootCmd.PersistentFlags().StringP("input", "i", "acme/acme.json", "Input file (acme/acme.json)")
 	rootCmd.PersistentFlags().StringP("log-level", "", "info", "Log level: debug, info, warn or error")
+	rootCmd.PersistentFlags().StringP("log-format", "f", "text", "Log format: text or json")
 
 	// Cobra also supports local flags, which will only run
 	// when this action is called directly.
