@@ -5,9 +5,8 @@ package cmd
 
 import (
 	"fmt"
-	"os"
 	"time"
-	"traefik-acme/internal/logger"
+	"traefik-acme/internal/certificate"
 	"traefik-acme/internal/scheduler"
 
 	"github.com/spf13/cobra"
@@ -17,7 +16,7 @@ import (
 var cronCmd = &cobra.Command{
 	Use:   "cron",
 	Short: "Schedule checking for new certificates",
-	Long:  `Schedule the script to run at regular intervals. For example, to run every 5 minutes, you can use the following command:`,
+	Long:  `Schedule get certificates from acme.json file and save them to the specified directory.`,
 	RunE:  Cron,
 }
 
@@ -30,9 +29,14 @@ func init() {
 func Cron(cmd *cobra.Command, args []string) error {
 	log.Info("cron called")
 
-	outDir, _ := cmd.Flags().GetString("dir")
-	interval, _ := cmd.Flags().GetString("interval")
-
+	outDir, err := cmd.Flags().GetString("dir")
+	if err != nil {
+		return fmt.Errorf("can't parse output dir: %w", err)
+	}
+	interval, err := cmd.Flags().GetString("interval")
+	if err != nil {
+		return fmt.Errorf("can't parse interval: %w", err)
+	}
 	log.Debug("cron", "interval", interval)
 	log.Debug("cron output dir", "dir", outDir)
 
@@ -40,20 +44,8 @@ func Cron(cmd *cobra.Command, args []string) error {
 	if err != nil {
 		return fmt.Errorf("can't parse cron interval: %w", err)
 	}
-	sch := scheduler.New(log, checkFile, acmeFile, ti)
+	sch := scheduler.New(log, certificate.CheckFile(acmeFile, outDir), ti)
 
 	sch.Start()
-	return nil
-}
-
-func checkFile(log logger.Logger, filePath string) error {
-	log.Info("call checkFile", "filename", filePath)
-	// Здесь можно добавить
-	info, err := os.Stat(filePath)
-	if err != nil {
-		log.Error("ошибка чтения", "filename", filePath, "error", err)
-		return err
-	}
-	log.Info("file info", "filename", filePath, "size", info.Size())
 	return nil
 }

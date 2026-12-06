@@ -35,21 +35,21 @@ func initLogger(_ *cobra.Command, _ []string) error {
 	var err error
 	acmeFile, err = rootCmd.PersistentFlags().GetString("input")
 	if err != nil {
-		return fmt.Errorf("read input file: %w", err)
+		return fmt.Errorf("can't parse input file: %w", err)
 	}
 
 	level, err := rootCmd.PersistentFlags().GetString("log-level")
 	if err != nil {
-		return fmt.Errorf("read log level: %w", err)
+		return fmt.Errorf("can't parse log level: %w", err)
 	}
 	var lvl slog.Level
 	if err := lvl.UnmarshalText([]byte(level)); err != nil {
-		return fmt.Errorf("invalid log level %q: %w", level, err)
+		return fmt.Errorf("can't parse log level %q: %w", level, err)
 	}
 
 	format, err := rootCmd.PersistentFlags().GetString("log-format")
 	if err != nil {
-		return fmt.Errorf("read log format: %w", err)
+		return fmt.Errorf("can't parse log format: %w", err)
 	}
 	opts := &slog.HandlerOptions{Level: lvl}
 	var handler slog.Handler

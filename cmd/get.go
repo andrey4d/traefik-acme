@@ -9,14 +9,13 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"traefik-acme/internal/logger"
-	"traefik-acme/internal/resolver"
+	"traefik-acme/internal/certificate"
 )
 
 // getCmd represents the get command
 var getCmd = &cobra.Command{
 	Use:   "get",
-	Short: "Get certificates from acme.json",
+	Short: "Get certificates from acme.json file and save them to the specified directory",
 	RunE:  Get,
 }
 
@@ -26,31 +25,12 @@ func init() {
 }
 
 func Get(cmd *cobra.Command, args []string) error {
-	outDir, _ := cmd.Flags().GetString("dir")
-	if err := certificates(log, acmeFile, outDir); err != nil {
-		return fmt.Errorf("get command error: %w", err)
-	}
-	return nil
-}
-
-func certificates(lg logger.Logger, filename string, outDir string) error {
-	log.Info("Read file", "name", acmeFile)
-	// Load the ACME configuration from a JSON file
-	certResolvers, err := resolver.Load(filename)
+	outDir, err := cmd.Flags().GetString("dir")
 	if err != nil {
-		return fmt.Errorf("load acme file: %w", err)
+		return fmt.Errorf("can't parse output dir: %w", err)
 	}
-
-	for resolverName, r := range certResolvers {
-		lg.Info("Found resolver", "name", resolverName, "email", r.Account.Email)
-		for _, crt := range r.GetCerts() {
-			lg.Info("Certificate found", "domain", crt.Domain)
-
-			if err := resolver.Save(crt, outDir); err != nil {
-				return fmt.Errorf("save certificate for %q: %w", crt.Domain, err)
-			}
-		}
+	if err := certificate.GetCertificates(log, acmeFile, outDir); err != nil {
+		return fmt.Errorf("get certificate error: %w", err)
 	}
-
 	return nil
 }

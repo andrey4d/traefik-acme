@@ -15,16 +15,14 @@ import (
 
 type Schedule struct {
 	interval time.Duration
-	filename string
 	// handler - функция, которая будет вызываться при срабатывании таймера.
-	handler func(logger.Logger, string) error
+	handler func(logger.Logger) error
 	log     logger.Logger
 }
 
-func New(log logger.Logger, handler func(logger.Logger, string) error, filename string, interval time.Duration) *Schedule {
+func New(log logger.Logger, handler func(logger.Logger) error, interval time.Duration) *Schedule {
 	return &Schedule{
 		log:      log,
-		filename: filename,
 		interval: interval,
 		handler:  handler,
 	}
@@ -35,7 +33,7 @@ func (s *Schedule) Start() error {
 	defer stop()
 	// Выполнить сразу при запуске (опционально)
 
-	if err := s.handler(s.log, s.filename); err != nil {
+	if err := s.handler(s.log); err != nil {
 		s.log.Error("first handler", "error", err)
 	}
 
@@ -48,15 +46,11 @@ func (s *Schedule) Start() error {
 			s.log.Info("остановка по сигналу")
 			return nil
 		case <-ticker.C:
-			if err := s.handler(s.log, s.filename); err != nil {
+			if err := s.handler(s.log); err != nil {
 				s.log.Error("handler", "error", err)
 			}
 		}
 	}
-}
-
-func (s *Schedule) Filename(filename string) {
-	s.filename = filename
 }
 
 func (s *Schedule) Interval(interval string) error {
