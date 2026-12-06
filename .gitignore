@@ -1,5 +1,6 @@
 # Build artifacts
 build/
+.pi/
 
 # Local ACME data and generated certificates (contain private keys)
 acme/
