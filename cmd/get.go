@@ -6,11 +6,11 @@ package cmd
 
 import (
 	"fmt"
-	"log/slog"
-
-	"traefik-acme/internal/resolver"
 
 	"github.com/spf13/cobra"
+
+	"traefik-acme/internal/logger"
+	"traefik-acme/internal/resolver"
 )
 
 // getCmd represents the get command
@@ -28,13 +28,13 @@ func init() {
 func Get(cmd *cobra.Command, args []string) error {
 	acmeFile, _ := rootCmd.PersistentFlags().GetString("input")
 	outDir, _ := cmd.Flags().GetString("dir")
-	if err := certificates(acmeFile, outDir); err != nil {
+	if err := certificates(log, acmeFile, outDir); err != nil {
 		return fmt.Errorf("get command error: %w", err)
 	}
 	return nil
 }
 
-func certificates(filename string, outDir string) error {
+func certificates(lg logger.Logger, filename string, outDir string) error {
 	// Load the ACME configuration from a JSON file
 	certResolvers, err := resolver.Load(filename)
 	if err != nil {
@@ -42,9 +42,9 @@ func certificates(filename string, outDir string) error {
 	}
 
 	for resolverName, r := range certResolvers {
-		slog.Info("Found resolver", "name", resolverName, "email", r.Account.Email)
+		lg.Info("Found resolver", "name", resolverName, "email", r.Account.Email)
 		for _, crt := range r.GetCerts() {
-			slog.Info("Certificate found", "domain", crt.Domain)
+			lg.Info("Certificate found", "domain", crt.Domain)
 
 			if err := resolver.Save(crt, outDir); err != nil {
 				return fmt.Errorf("save certificate for %q: %w", crt.Domain, err)

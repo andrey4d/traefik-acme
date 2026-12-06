@@ -4,8 +4,6 @@ Copyright © 2026 NAME HERE <EMAIL ADDRESS>
 package cmd
 
 import (
-	"fmt"
-
 	"github.com/spf13/cobra"
 )
 
@@ -24,6 +22,6 @@ func init() {
 }
 
 func Cron(cmd *cobra.Command, args []string) error {
-	fmt.Println("cron called")
+	log.Info("cron called")
 	return nil
 }

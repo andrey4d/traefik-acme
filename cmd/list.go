@@ -32,11 +32,10 @@ func List(cmd *cobra.Command, args []string) error {
 	}
 
 	for resolverName, r := range certResolvers {
-		fmt.Println("Name:", resolverName)
-		fmt.Println("email:", r.Account.Email)
+		log.Info("resolver found", "name", resolverName, "email", r.Account.Email)
 		domainCrts := r.GetCerts()
 		for _, crt := range domainCrts {
-			fmt.Println("-> Domain:", crt.Domain)
+			log.Info("domain found", "domain", crt.Domain)
 		}
 	}
 	return nil
