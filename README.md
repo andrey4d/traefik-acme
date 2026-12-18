@@ -55,7 +55,8 @@ docker compose build
 ```
 ### run
 ```bash
-docker compose up 
+docker compose up
+```
 ### log
 ```bash
 docker compose logs -f
