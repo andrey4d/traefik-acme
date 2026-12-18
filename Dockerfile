@@ -1,4 +1,4 @@
-FROM golang:1.26-alpine as builder
+FROM golang:1.26-alpine AS builder
 
 ARG GOOS=linux
 ARG GOARCH=amd64
@@ -11,4 +11,4 @@ RUN go build -o build/traefik-acme .
 # Use a minimal image for the final container
 FROM scratch
 COPY --from=builder /app/build/traefik-acme /traefik-acme
-CMD ["/traefik-acme", "get"]
+ENTRYPOINT ["/traefik-acme"]

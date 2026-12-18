@@ -42,10 +42,25 @@ go build -o build/traefik-acme .
 
 ## Docker
 ```bash
-docker build -t traefik-acme:v0.0.1 .
+docker build -t traefik-acme:v0.0.2 .
 # mount acme.json at /acme/acme.json and an output dir at /certs:
-docker run --rm -v ./acme:/acme -v ./certs:/certs traefik-acme get
+docker run --rm -v ./acme:/acme -v ./certs:/certs traefik-acme:v0.0.2 get
+# get certificates using timers (every 1h seconds) and debug logging:
+docker run --rm -v ./acme:/acme -v ./certs:/certs traefik-acme:v0.0.2 cron --interval 1h --log-level debug --log-format json
 ```
+## Docker Compose
+### build image
+```bash
+docker compose build
+```
+### run
+```bash
+docker compose up 
+### log
+```bash
+docker compose logs -f
+```
+
 
 ## Project layout
 | Path | Description |
