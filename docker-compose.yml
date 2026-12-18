@@ -2,14 +2,13 @@ services:
   traefik-acme:
     build:
       context: .
-    image: traefik-acme:v0.0.2
+    image: ghcr.io/andrey4d/traefik-acme:496da8d99b6a904f813f3aca56749ebbda09de8d
     container_name: traefik-acme
     restart: always
     volumes:
       - ./certs:/certs
       - ./acme:/acme
     command: 
-      - /traefik-acme
       - cron
       - --interval
       - 5s
